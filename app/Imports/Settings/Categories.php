@@ -68,23 +68,13 @@ class Categories extends Import implements WithEvents
         return $rules;
     }
 
-    //This function is used in import classes. If the data in the row exists in the database, it is returned.
-    public function hasRow($row)
+    /**
+     * Sub-categories too, and their parent: a sub-category matches only the same one under the same parent. They are
+     * read without their children, as the categories builder would add them to the list again.
+     */
+    protected function getRowsForHasRow()
     {
-        // Sub-categories too, and their parent: a sub-category matches only the same one under the same parent.
-        $has_row = $this->model::withSubCategory()->getWithoutChildren($this->columns)->each(function ($data) {
-            $data->setAppends([]);
-            $data->unsetRelations();
-        });
-
-        $search_value = [];
-
-        //In the model, the fields to be searched for the row are determined.
-        foreach ($this->columns as $key) {
-            $search_value[$key] = isset($row[$key]) ? $row[$key] : null;
-        }
-
-        return in_array($search_value, $has_row->toArray());
+        return $this->model::withSubCategory()->setEagerLoads([])->getWithoutChildren($this->columns);
     }
 
     protected function isWaitingForParent(array $row): bool

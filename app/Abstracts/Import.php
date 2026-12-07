@@ -274,11 +274,7 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
         */
         if ($this->has_row === null) {
             $this->has_row = $this->model::withoutEvents(function () {
-                // withTrashed() should be used if there is no deleted_at field in the table or if the deleted data is to be retrieved.
-                $query = $this->with_trashed ? $this->model::withTrashed() : $this->model::query();
-
-                // The relations are dropped before the rows are compared, so the ones a model loads by default are not loaded
-                return $query->setEagerLoads([])->get($this->columns)->each(function ($data) {
+                return $this->getRowsForHasRow()->each(function ($data) {
                     $data->setAppends([]);
                     $data->unsetRelations();
                 })->toArray();
@@ -300,5 +296,20 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
         $this->has_row[] = $search_value;
 
         return false;
+    }
+
+    /**
+     * The rows the file is compared with. The relations are dropped before the rows are compared, so the ones a model
+     * loads by default are not loaded.
+     */
+    protected function getRowsForHasRow()
+    {
+        return $this->getQueryForHasRow()->setEagerLoads([])->get($this->columns);
+    }
+
+    protected function getQueryForHasRow()
+    {
+        // withTrashed() should be used if there is no deleted_at field in the table or if the deleted data is to be retrieved.
+        return $this->with_trashed ? $this->model::withTrashed() : $this->model::query();
     }
 }
