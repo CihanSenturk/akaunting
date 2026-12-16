@@ -1370,7 +1370,9 @@ abstract class Form extends Component
             return $backgroundColor;
         }
 
-        if (! empty($this->document) && $this->document->color !== '') {
+        // A document saved before colours were stored per document, or by a path that sends none,
+        // has no colour of its own and follows the one in the settings
+        if (! empty($this->document) && ! empty($this->document->color)) {
             return $this->getHexCodeOfTailwindClass($this->document->color);
         }
 
