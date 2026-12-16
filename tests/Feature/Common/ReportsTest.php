@@ -542,10 +542,10 @@ class ReportsTest extends FeatureTestCase
         // A value spans the period columns, so a long one does not widen the first of them
         $this->assertNotEmpty(preg_grep('/^B' . $first . ':/', $sheet->getMergeCells()));
 
-        // A report that lists its chips itself leaves the list out
+        // A report that lists its chips itself leaves the list out; the class alone is also in the page's stylesheet
         $report->views['applied'] = null;
 
-        $this->assertStringNotContainsString('rp-applied', view($report->views['print'], ['print' => true])->with('class', $report)->render());
+        $this->assertStringNotContainsString('class="rp-applied"', view($report->views['print'], ['print' => true])->with('class', $report)->render());
     }
 
     public function testItShouldTakeTheTotalDiscountOffTheDocumentItems()
